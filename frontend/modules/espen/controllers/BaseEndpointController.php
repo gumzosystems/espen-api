@@ -95,22 +95,27 @@ abstract class BaseEndpointController extends Controller
             return $this->failFrom($e);
         }
 
-        // Column set = union of keys; rows are sent as positional arrays so column names
+        // Column set = union of (flattened) keys; rows are sent as positional arrays so column names
         // containing dots or odd characters can never confuse DataTables' data-path syntax.
         $columns = [];
+        $flats = [];
+        $ids = [];
         foreach ($rows as $row) {
-            foreach ((array)$row as $k => $_) {
+            $row = is_array($row) ? $row : ['value' => $row];
+            $ids[] = $this->idOf($row);
+            $flat = $this->flattenRow($row);
+            foreach ($flat as $k => $_) {
                 $columns[$k] = true;
             }
+            $flats[] = $flat;
         }
         $columns = array_keys($columns);
 
         $data = [];
-        foreach ($rows as $row) {
-            $row = is_array($row) ? $row : ['value' => $row];
-            $line = [$this->idOf($row)];
+        foreach ($flats as $i => $flat) {
+            $line = [$ids[$i]];
             foreach ($columns as $c) {
-                $line[] = $this->cell(array_key_exists($c, $row) ? $row[$c] : null);
+                $line[] = $this->cell(array_key_exists($c, $flat) ? $flat[$c] : null);
             }
             $data[] = $line;
         }
@@ -195,6 +200,26 @@ abstract class BaseEndpointController extends Controller
             }
         }
         return $spec;
+    }
+
+    /** One level only: {lf: {endemicity: 0}} becomes `lf.endemicity`. Lists and deeper structures stay JSON. */
+    protected function flattenRow(array $row)
+    {
+        $out = [];
+        foreach ($row as $k => $v) {
+            $isMap = is_array($v) && $v !== [] && array_keys($v) !== range(0, count($v) - 1);
+            $shallow = $isMap && array_filter($v, function ($x) {
+                return $x !== null && !is_scalar($x);
+            }) === [];
+            if ($shallow) {
+                foreach ($v as $k2 => $v2) {
+                    $out[$k . '.' . $k2] = $v2;
+                }
+            } else {
+                $out[$k] = $v;
+            }
+        }
+        return $out;
     }
 
     protected function cell($v)

@@ -15,6 +15,7 @@ class DataTablesAsset extends AssetBundle
     public $baseUrl = '@web';
 
     public $css = [
+        '//unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css',
         'https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css',
         'https://cdn.datatables.net/buttons/3.2.0/css/buttons.dataTables.min.css',
     ];

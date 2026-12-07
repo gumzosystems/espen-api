@@ -23,14 +23,19 @@ class EspenView
 
             if (in_array($type, ['select', 'country'], true)) {
                 $input = Html::dropDownList($name, $value, isset($f['options']) ? $f['options'] : [], [
-                    'id' => $id, 'prompt' => '—', 'class' => self::INPUT,
+                    'id' => $id,
+                    'prompt' => '—',
+                    'class' => self::INPUT,
                 ]);
             } else {
                 $input = Html::input($type === 'year' ? 'number' : 'text', $name, $value, [
-                    'id' => $id, 'class' => self::INPUT, 'min' => $type === 'year' ? 1990 : null,
+                    'id' => $id,
+                    'class' => self::INPUT,
+                    'min' => $type === 'year' ? 1990 : null,
                 ]);
             }
-            $out .= Html::tag('div',
+            $out .= Html::tag(
+                'div',
                 Html::label($label, $id, ['class' => 'mb-1 block text-xs font-medium text-slate-600']) . $input
             );
         }
@@ -43,7 +48,7 @@ class EspenView
         $cfg = [
             'dataUrl' => $dataUrl,
             'viewUrl' => $viewUrl,
-            'autoload' => (bool)$autoload,
+            'autoload' => (bool) $autoload,
             'exportName' => $exportName,
             'form' => '#espen-filters',
             'table' => '#espen-table',
@@ -62,7 +67,15 @@ class EspenView
             return $value ? 'true' : 'false';
         }
         if (is_scalar($value)) {
-            return Html::encode((string)$value);
+            $text = (string) $value;
+            if (preg_match('#^https?://#i', $text)) {
+                return Html::a(Html::encode($text), $text, [
+                    'target' => '_blank',
+                    'rel' => 'noopener noreferrer',
+                    'class' => 'break-all text-blue-600 hover:underline',
+                ]);
+            }
+            return Html::encode($text);
         }
         if ($value === []) {
             return '<span class="text-slate-400">empty</span>';
@@ -76,7 +89,7 @@ class EspenView
         $rows = '';
         foreach ($value as $k => $v) {
             $rows .= '<tr class="border-t border-slate-200">'
-                . '<th class="w-1/4 bg-slate-50 px-3 py-2 text-left align-top font-medium text-slate-600">' . Html::encode((string)$k) . '</th>'
+                . '<th class="w-1/4 bg-slate-50 px-3 py-2 text-left align-top font-medium text-slate-600">' . Html::encode((string) $k) . '</th>'
                 . '<td class="px-3 py-2 align-top">' . self::record($v) . '</td></tr>';
         }
         return '<table class="w-full border-collapse text-sm">' . $rows . '</table>';

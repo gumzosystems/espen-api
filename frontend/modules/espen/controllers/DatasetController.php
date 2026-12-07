@@ -49,7 +49,7 @@ class DatasetController extends BaseEndpointController
             if (empty($group)) {
                 return 'Not available to any key';
             }
-            $groups[] = implode(' or ', (array) $group);
+            $groups[] = implode(' or ', (array)$group);
         }
         return 'Needs ' . implode(' AND ', $groups);
     }

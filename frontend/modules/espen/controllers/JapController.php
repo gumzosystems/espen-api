@@ -2,7 +2,7 @@
 
 namespace frontend\modules\espen\controllers;
 
-use yii\web\NotFoundHttpException;
+use common\components\espen\EspenApiException;
 
 /** GET /japs and /japs/{id}: Joint Application Packages and the status of their files. */
 class JapController extends BaseEndpointController
@@ -31,13 +31,19 @@ class JapController extends BaseEndpointController
         return ['id', 'slug', 'name'];
     }
 
-    /** The API has a by-id endpoint, so use it instead of re-reading the list. */
+    /** The API has a by-id endpoint, so use it; fall back to the cached list if it answers 404. */
     protected function findRecord($id, array $filters)
     {
-        $jap = $this->api()->jap($id);
-        if (!$jap) {
-            throw new NotFoundHttpException('JAP not found.');
+        try {
+            $jap = $this->api()->jap($id);
+            if ($jap) {
+                return $jap;
+            }
+        } catch (EspenApiException $e) {
+            if ($e->statusCode !== 404) {
+                throw $e;
+            }
         }
-        return $jap;
+        return parent::findRecord($id, $filters);
     }
 }
