@@ -99,9 +99,14 @@ class EspenClient extends Component
         return $rows;
     }
 
+    /** GET /countries. The payload is an object; the country rows sit under its `countries` key. */
     public function countries(array $filters = [], $refresh = false)
     {
-        return $this->rows($this->get('/countries', $filters, $refresh));
+        $payload = $this->get('/countries', $filters, $refresh);
+        if (is_array($payload) && isset($payload['countries']) && is_array($payload['countries'])) {
+            return $this->rows($payload['countries']);
+        }
+        return $this->rows($payload);
     }
 
     public function japs(array $filters = [], $refresh = false)

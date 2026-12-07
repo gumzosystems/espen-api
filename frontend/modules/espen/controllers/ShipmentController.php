@@ -27,7 +27,7 @@ class ShipmentController extends BaseEndpointController
 
     protected function idAttributes()
     {
-        return ['id', 'po_number'];
+        return []; // no id column, and a PO can span several drugs, so the base class hashes the whole row
     }
 
     protected function autoload()

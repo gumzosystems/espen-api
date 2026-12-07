@@ -2,6 +2,8 @@
 
 namespace frontend\modules\espen\controllers;
 
+use common\components\espen\EspenClient;
+
 /**
  * GET /data_endpoints: the 100+ datasets /data can serve and the permission each needs.
  * Doubles as a self-service "what can our key read?" page.
@@ -23,9 +25,17 @@ class DatasetController extends BaseEndpointController
         return $rows;
     }
 
-    protected function idAttributes()
+    /** A table can serve more than one dataset (type / sub_type differ), so the id is table~type~sub_type. */
+    protected function idOf(array $row)
     {
-        return ['table'];
+        $parts = [];
+        foreach (['table', 'type', 'sub_type'] as $k) {
+            $v = EspenClient::pick($row, [$k]);
+            if ($v !== null && $v !== '') {
+                $parts[] = $v;
+            }
+        }
+        return $parts ? implode('~', $parts) : parent::idOf($row);
     }
 
     /** required_roles: [] open; [[]] nobody; otherwise a key needs one permission from EVERY group. */
@@ -39,7 +49,7 @@ class DatasetController extends BaseEndpointController
             if (empty($group)) {
                 return 'Not available to any key';
             }
-            $groups[] = implode(' or ', (array)$group);
+            $groups[] = implode(' or ', (array) $group);
         }
         return 'Needs ' . implode(' AND ', $groups);
     }
