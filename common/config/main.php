@@ -21,6 +21,7 @@ return [
             'baseUrl' => env('ESPEN_API_BASE_URL') ?? 'https://espenjapapi.afro.who.int/api',
             'apiKey' => env('ESPEN_API_KEY') ?? null,
             'cacheTtl' => (int) (env('ESPEN_CACHE_TTL') ?? 21600),
+            'verifySsl' => !YII_ENV_DEV,
         ],
     ],
 ];

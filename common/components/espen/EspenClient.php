@@ -31,6 +31,10 @@ class EspenClient extends Component
     public $maxRows = 250000;
     /** @var int retries for network errors and 5xx */
     public $retries = 2;
+    /** @var string|null path to a PEM CA bundle for TLS verification; null = PHP/curl default */
+    public $caBundle;
+    /** @var bool keep true. false disables certificate checks and exposes the key to interception (local dev only). */
+    public $verifySsl = true;
 
     private $_http;
 
@@ -39,6 +43,9 @@ class EspenClient extends Component
         parent::init();
         if (empty($this->apiKey)) {
             throw new InvalidConfigException('ESPEN API key is empty. Set ESPEN_API_KEY in .env.');
+        }
+        if (!$this->verifySsl && defined('YII_ENV_PROD') && YII_ENV_PROD) {
+            throw new InvalidConfigException('ESPEN verifySsl cannot be disabled when YII_ENV is prod.');
         }
         if ($this->cache) {
             $this->cache = Instance::ensure($this->cache, CacheInterface::class);
@@ -248,12 +255,21 @@ class EspenClient extends Component
     private function http()
     {
         if ($this->_http === null) {
+            $options = ['timeout' => $this->timeout];
+            if ($this->caBundle) {
+                $options[CURLOPT_CAINFO] = $this->caBundle;
+            }
+            if (!$this->verifySsl) {
+                Yii::warning('ESPEN TLS verification is DISABLED.', __METHOD__);
+                $options[CURLOPT_SSL_VERIFYPEER] = false;
+                $options[CURLOPT_SSL_VERIFYHOST] = 0;
+            }
             $this->_http = new Client([
                 'baseUrl' => rtrim($this->baseUrl, '/'),
                 'transport' => 'yii\httpclient\CurlTransport',
                 'requestConfig' => [
                     'headers' => ['Accept' => 'application/json'],
-                    'options' => ['timeout' => $this->timeout],
+                    'options' => $options,
                 ],
                 'responseConfig' => ['format' => Client::FORMAT_JSON],
             ]);
