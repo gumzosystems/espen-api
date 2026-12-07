@@ -26,6 +26,12 @@ class JapController extends BaseEndpointController
         return $this->api()->japs($filters);
     }
 
+    /** Links and file lists are unreadable in a grid; they are on the view page. */
+    protected function hiddenColumns()
+    {
+        return ['*url', 'epirfs'];
+    }
+
     protected function idAttributes()
     {
         return ['id', 'slug', 'name'];

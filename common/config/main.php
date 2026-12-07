@@ -12,6 +12,7 @@ return [
         '@npm' => '@vendor/npm-asset',
     ],
     'vendorPath' => dirname(dirname(__DIR__)) . '/vendor',
+    'name' => env('APP_NAME') ?? 'Espen API',
     'components' => [
         'cache' => [
             'class' => \yii\caching\FileCache::class,

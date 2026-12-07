@@ -26,17 +26,15 @@ class EspenController extends Controller
     {
         $api = Yii::$app->espen;
         $calls = [
-            'countries' => function () use ($api) {
-                return $api->countries([], true);
+            'countries' => function () use ($api) { return $api->countries([], true); },
+            'data_endpoints' => function () use ($api) { return $api->dataEndpoints(true); },
+            'japs' => function () use ($api) { return $api->japs(['iso2' => 'GH'], true); },
+            'shipments' => function () use ($api) { return $api->shipments(['country' => 'Ghana'], true); },
+            'summary' => function () use ($api, $iso2) {
+                return $api->dataAll(['disease' => 'all', 'level' => 'country', 'type' => 'summary', 'iso2' => $iso2], true);
             },
-            'data_endpoints' => function () use ($api) {
-                return $api->dataEndpoints(true);
-            },
-            'japs' => function () use ($api) {
-                return $api->japs(['iso2' => 'GH'], true);
-            },
-            'shipments' => function () use ($api) {
-                return $api->shipments(['country' => 'Ghana'], true);
+            'cartographies' => function () use ($api) {
+                return $api->cartographies(['year' => 2024, 'admin_level' => 'admin0'], true);
             },
             'iu (lf)' => function () use ($api, $iso2) {
                 return $api->dataAll(['disease' => 'lf', 'level' => 'iu', 'iso2' => $iso2, 'table_name' => 'Afro_IU_LF_data'], true);
@@ -47,7 +45,7 @@ class EspenController extends Controller
         foreach ($calls as $name => $call) {
             try {
                 $rows = $call();
-                $cols = $rows ? array_slice(array_keys((array) $rows[0]), 0, 25) : [];
+                $cols = $rows ? array_slice(array_keys((array)$rows[0]), 0, 25) : [];
                 $this->stdout(sprintf("%-16s %6d rows | %s\n", $name, count($rows), implode(', ', $cols)));
                 if ($this->sample && $rows) {
                     $this->stdout('    sample: ' . mb_substr(json_encode($rows[0], JSON_UNESCAPED_UNICODE), 0, 400) . "\n");
@@ -79,13 +77,8 @@ class EspenController extends Controller
                 $countries[\common\components\espen\EspenClient::pick($r, ['ADMIN0ISO2'])] = 1;
                 $years[\common\components\espen\EspenClient::pick($r, ['Year'])] = 1;
             }
-            $this->stdout(sprintf(
-                "iu check: %d rows, %d distinct IU_ID~Year, countries [%s], years %d\n",
-                count($rows),
-                count($ids),
-                implode(',', array_keys($countries)),
-                count($years)
-            ));
+            $this->stdout(sprintf("iu check: %d rows, %d distinct IU_ID~Year, countries [%s], years %d\n",
+                count($rows), count($ids), implode(',', array_keys($countries)), count($years)));
         } catch (EspenApiException $e) {
             $this->stdout('iu check: HTTP ' . $e->statusCode . ' ' . $e->getMessage() . "\n");
         }

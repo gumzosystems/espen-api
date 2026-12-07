@@ -16,7 +16,7 @@ window.EspenGrid = (function ($) {
         }
 
         function setStatus(msg, isError) {
-            $status.text(msg).toggleClass('text-red-600', !!isError).toggleClass('text-slate-500', !isError);
+            $status.text(msg).toggleClass('text-danger', !!isError).toggleClass('text-body-secondary', !isError);
         }
 
         function viewHref(id, filters) {
@@ -35,19 +35,30 @@ window.EspenGrid = (function ($) {
                 table = null;
             }
 
-            // column 0 = row id -> "View" button; columns 1..n = API fields (positional, so odd names are safe)
+            // 0: expand/collapse control for columns Responsive has hidden
+            // 1: row id -> "View" button
+            // 2..n: API fields (positional, so odd column names are safe)
             var columns = [{
+                data: null,
+                defaultContent: '',
+                title: '',
+                className: 'dtr-control no-export',
+                orderable: false,
+                searchable: false,
+                responsivePriority: 1
+            }, {
                 title: '',
                 data: 0,
                 orderable: false,
                 searchable: false,
                 className: 'no-export text-nowrap',
+                responsivePriority: 1,
                 render: function (id, type) {
                     if (type !== 'display') { return id; }
                     return $('<a>', {
                         href: viewHref(id, filters),
                         text: 'View',
-                        'class': 'rounded border border-blue-600 px-2 py-1 text-xs text-blue-600 hover:bg-blue-50'
+                        'class': 'btn btn-sm btn-outline-primary'
                     })[0].outerHTML;
                 }
             }];
@@ -55,6 +66,8 @@ window.EspenGrid = (function ($) {
                 columns.push({
                     title: $('<div>').text(name).html(),
                     data: i + 1,
+                    // lower number = kept visible longer; the first few columns identify the row
+                    responsivePriority: i < 4 ? 2 + i : 100,
                     render: DataTable.render.text()
                 });
             });
@@ -64,9 +77,10 @@ window.EspenGrid = (function ($) {
                 data: res.data,
                 columns: columns,
                 deferRender: true,
-                scrollX: true,
+                autoWidth: false,
                 pageLength: 25,
                 order: [],
+                responsive: {details: {type: 'column', target: 0}},
                 layout: {
                     topStart: {
                         buttons: [
@@ -75,7 +89,7 @@ window.EspenGrid = (function ($) {
                             {extend: 'excelHtml5', exportOptions: ex, filename: exportName},
                             {extend: 'pdfHtml5', exportOptions: ex, filename: exportName, orientation: 'landscape', pageSize: 'A3'},
                             {extend: 'print', exportOptions: ex},
-                            'colvis',
+                            {extend: 'colvis', columns: ':not(.no-export)'},
                             'pageLength'
                         ]
                     },

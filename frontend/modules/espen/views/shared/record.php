@@ -11,16 +11,16 @@ use yii\helpers\Html;
 
 $this->title = $title . ' · ' . $id;
 ?>
-<div class="mx-auto max-w-5xl p-4">
-    <a href="<?= Html::encode($backUrl) ?>" class="text-sm text-blue-600 hover:underline">← Back to list</a>
-    <h1 class="mb-4 mt-2 text-2xl font-semibold"><?= Html::encode($title) ?> <span class="text-slate-400">· <?= Html::encode($id) ?></span></h1>
+<div class="espen-record">
+    <a href="<?= Html::encode($backUrl) ?>" class="btn btn-sm btn-outline-secondary mb-2">← Back to list</a>
+    <h1 class="h2 mb-3"><?= Html::encode($title) ?> <small class="text-body-secondary text-break">· <?= Html::encode($id) ?></small></h1>
 
-    <div class="overflow-x-auto rounded border border-slate-200">
+    <div class="table-responsive border rounded">
         <?= EspenView::record($record) ?>
     </div>
 
-    <details class="mt-4 text-sm">
-        <summary class="cursor-pointer text-slate-600">Raw JSON</summary>
-        <pre class="mt-2 overflow-x-auto rounded bg-slate-900 p-3 text-xs text-slate-100"><?= EspenView::json($record) ?></pre>
+    <details class="mt-3">
+        <summary class="text-body-secondary">Raw JSON</summary>
+        <pre class="mt-2 mb-0 p-3 rounded bg-body-tertiary small overflow-auto"><?= EspenView::json($record) ?></pre>
     </details>
 </div>

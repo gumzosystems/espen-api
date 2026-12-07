@@ -117,7 +117,7 @@ class EspenClient extends Component
     /** GET /japs/{id}; id may be numeric or a slug such as ghana-2026. */
     public function jap($idOrSlug, $refresh = false)
     {
-        $rows = $this->rows($this->get('/japs/' . rawurlencode((string) $idOrSlug), [], $refresh));
+        $rows = $this->rows($this->get('/japs/' . rawurlencode((string)$idOrSlug), [], $refresh));
         return isset($rows[0]) ? $rows[0] : [];
     }
 
@@ -149,6 +149,20 @@ class EspenClient extends Component
             }
         }
         asort($out);
+        return $out;
+    }
+
+    /** [name => name] for filters the API takes by country name (shipments, cartographies). */
+    public function countryNameOptions()
+    {
+        $out = [];
+        foreach ($this->countries() as $row) {
+            $name = static::pick($row, ['country', 'name']);
+            if ($name) {
+                $out[$name] = $name;
+            }
+        }
+        ksort($out);
         return $out;
     }
 
@@ -221,7 +235,7 @@ class EspenClient extends Component
                 continue;
             }
 
-            $code = (int) $response->statusCode;
+            $code = (int)$response->statusCode;
             if ($code >= 500 && ++$attempt <= $this->retries) {
                 usleep(250000 * $attempt);
                 continue;
@@ -312,6 +326,6 @@ class EspenClient extends Component
 
     private function scrub($text)
     {
-        return preg_replace('/api_key=[^&\s]+/i', 'api_key=***', (string) $text);
+        return preg_replace('/api_key=[^&\s]+/i', 'api_key=***', (string)$text);
     }
 }

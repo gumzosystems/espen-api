@@ -103,7 +103,7 @@ abstract class BaseEndpointController extends Controller
         foreach ($rows as $row) {
             $row = is_array($row) ? $row : ['value' => $row];
             $ids[] = $this->idOf($row);
-            $flat = $this->flattenRow($row);
+            $flat = $this->dropHidden($this->flattenRow($row));
             foreach ($flat as $k => $_) {
                 $columns[$k] = true;
             }
@@ -185,11 +185,12 @@ abstract class BaseEndpointController extends Controller
     {
         $spec = $this->filterSpec();
         foreach ($spec as $name => $f) {
-            if ((isset($f['type']) ? $f['type'] : 'text') !== 'country') {
+            $type = isset($f['type']) ? $f['type'] : 'text';
+            if (!in_array($type, ['country', 'country_name'], true)) {
                 continue;
             }
             try {
-                $options = $this->api()->countryOptions();
+                $options = $type === 'country' ? $this->api()->countryOptions() : $this->api()->countryNameOptions();
             } catch (\Throwable $e) {
                 Yii::warning('Country list unavailable: ' . $e->getMessage(), __METHOD__);
                 $options = [];
@@ -200,6 +201,29 @@ abstract class BaseEndpointController extends Controller
             }
         }
         return $spec;
+    }
+
+    /** fnmatch patterns of (flattened) columns to leave out of the grid; the view page still shows them. */
+    protected function hiddenColumns()
+    {
+        return [];
+    }
+
+    private function dropHidden(array $flat)
+    {
+        $patterns = $this->hiddenColumns();
+        if (!$patterns) {
+            return $flat;
+        }
+        foreach (array_keys($flat) as $k) {
+            foreach ($patterns as $p) {
+                if (fnmatch($p, (string)$k)) {
+                    unset($flat[$k]);
+                    break;
+                }
+            }
+        }
+        return $flat;
     }
 
     /** One level only: {lf: {endemicity: 0}} becomes `lf.endemicity`. Lists and deeper structures stay JSON. */

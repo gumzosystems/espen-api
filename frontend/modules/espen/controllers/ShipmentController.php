@@ -13,7 +13,7 @@ class ShipmentController extends BaseEndpointController
     protected function filterSpec()
     {
         return [
-            'country' => ['label' => 'Country (name)', 'type' => 'text'],
+            'country' => ['label' => 'Country', 'type' => 'country_name'],
             'year' => ['label' => 'Year', 'type' => 'year'],
             'status' => ['label' => 'Status', 'type' => 'text'],
             'po_number' => ['label' => 'PO number', 'type' => 'text'],
