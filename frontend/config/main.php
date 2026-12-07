@@ -48,5 +48,12 @@ return [
         ],
         */
     ],
+    'modules' => [
+        'espen' => [
+            'class' => \frontend\modules\espen\Module::class,
+            'requireLogin' => false // by default
+        ],
+
+    ],
     'params' => $params,
 ];
