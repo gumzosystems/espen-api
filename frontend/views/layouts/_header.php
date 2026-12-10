@@ -8,6 +8,8 @@ use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Html;
 
+
+
 $items = [
     [
         'label' => 'Home',
@@ -40,6 +42,7 @@ $items = [
         ],
         'visible' => !Yii::$app->user->isGuest,
     ],
+    $menuItems[] = \frontend\modules\espen\Module::navItem(),   // "ESPEN" dropdown
 ];
 
 ?>
